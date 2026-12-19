@@ -1,0 +1,24 @@
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Local database dump may contain user/account data
+quizverse.sql
+
+# IDE and OS files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Yii runtime and generated assets
+src/runtime/*
+!src/runtime/.gitkeep
+src/web/assets/*
+!src/web/assets/.gitkeep
+
+# Dependencies and test output
+src/vendor/
+src/tests/_output/
+src/tests/_support/_generated/

@@ -1,0 +1,569 @@
+/* ============================================================
+   COMPONENTS — hero, карточки, новости
+   ============================================================ */
+
+/* ---------- HERO ---------- */
+
+.hero-promo {
+    position: relative;
+    border-radius: 2rem;
+    overflow: hidden;
+    min-height: 460px;
+    box-shadow: 0 25px 60px -15px rgba(124, 58, 237, 0.45);
+    animation: fadeInUp 0.6s ease-out;
+    isolation: isolate;
+}
+
+.hero-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #0b0a12;
+}
+
+.hero-backdrop-img {
+    position: absolute;
+    top: -15%;
+    left: -15%;
+    width: 130%;
+    height: 130%;
+    object-fit: cover;
+    filter: blur(75px) saturate(1.8) brightness(0.55);
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    transform: scale(1.1);
+}
+
+.hero-backdrop-img.active {
+    opacity: 1;
+}
+
+.hero-backdrop-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(139, 92, 246, 0.4);
+    mix-blend-mode: overlay;
+    transition: background 1.2s ease;
+    pointer-events: none;
+}
+
+.hero-visual {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 62%;
+    height: 100%;
+    z-index: 2;
+    mask-image: linear-gradient(to right, transparent 0%, black 42%, black 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 42%, black 100%);
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+}
+
+.hero-slide.active {
+    opacity: 1;
+}
+
+.hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background:
+            linear-gradient(to right, rgba(11, 10, 18, 0.96) 0%, rgba(11, 10, 18, 0.78) 35%, rgba(11, 10, 18, 0.25) 68%, transparent 100%),
+            linear-gradient(to top, rgba(11, 10, 18, 0.5) 0%, transparent 30%);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 4;
+    padding: 3rem 3.5rem;
+    max-width: 620px;
+    transition: opacity 0.35s ease;
+}
+
+.hero-content.fading {
+    opacity: 0;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 3rem;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: white;
+    margin-bottom: 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hero-promo h1 {
+    font-size: 2.7rem;
+    font-weight: 800;
+    line-height: 1.12;
+    color: white;
+    margin-bottom: 0.9rem;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hero-promo p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 1.8rem;
+    max-width: 470px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.8rem;
+    border-radius: 3rem;
+    background: white;
+    color: #3a0ca3;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transition: all 0.25s;
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 3rem;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hero-stat strong {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+}
+
+.hero-stat span {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.hero-dots {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 3.5rem;
+    z-index: 6;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.hero-dot {
+    width: 24px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.hero-dot.active {
+    background: white;
+    width: 38px;
+}
+
+/* ---------- RECOMMENDED ---------- */
+
+.rec-scroll {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    padding-bottom: 0.8rem;
+}
+
+.rec-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.rec-scroll::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.4);
+    border-radius: 10px;
+}
+
+.rec-card {
+    flex: 1 1 0;
+    min-width: 260px;
+    background: var(--bg-card);
+    border-radius: 1.2rem;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    transition: all 0.3s;
+    cursor: pointer;
+    /* --theme и --theme-glow приходят inline из БД */
+}
+
+.rec-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--theme);
+    box-shadow: 0 16px 32px -8px var(--theme-glow);
+}
+
+.rec-card-image {
+    height: 130px;
+    position: relative;
+    overflow: hidden;
+}
+
+.rec-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.85) saturate(1.1);
+}
+
+.rec-card-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+            linear-gradient(to top, rgba(11, 10, 18, 0.9) 0%, rgba(11, 10, 18, 0.15) 45%, transparent 60%),
+            radial-gradient(circle at top right, var(--theme-glow) 0%, transparent 65%);
+}
+
+.rec-icon-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(11, 10, 18, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme);
+    font-size: 0.85rem;
+    border: 1px solid var(--theme-glow);
+    z-index: 2;
+}
+
+.rec-card-body {
+    padding: 1rem 1.2rem 1.2rem;
+}
+
+.rec-card-body h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+}
+
+.rec-meta {
+    display: flex;
+    gap: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.rec-meta i {
+    color: var(--theme);
+    font-size: 0.75rem;
+    margin-right: 0.25rem;
+}
+
+/* ---------- QUIZ CARDS ---------- */
+
+.quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    width: 100%;
+}
+
+.quiz-card {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: 1.8rem;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-subtle);
+    opacity: 0;
+    animation: fadeInUp 0.6s ease-out forwards;
+    /* --theme и --theme-glow приходят inline из БД */
+}
+
+.quiz-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    background: var(--bg-card-hover);
+    border-color: var(--theme);
+    box-shadow:
+            0 30px 50px -12px var(--theme-glow),
+            0 0 0 1px var(--theme-glow);
+}
+
+.card-image {
+    width: 100%;
+    height: 170px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.85) saturate(1.05);
+}
+
+.card-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+            linear-gradient(to top, rgba(11, 10, 18, 0.95) 0%, rgba(11, 10, 18, 0.25) 42%, transparent 62%),
+            radial-gradient(circle at top right, var(--theme-glow) 0%, transparent 68%);
+}
+
+.card-icon-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(11, 10, 18, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme);
+    font-size: 0.95rem;
+    border: 1px solid var(--theme-glow);
+    z-index: 2;
+}
+
+.card-content {
+    padding: 1.5rem 1.6rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.quiz-card h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+    color: var(--text-primary);
+}
+
+.quiz-card .description {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.5em * 3);
+}
+
+.card-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin-bottom: 1rem;
+}
+
+.quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.meta-item i {
+    color: var(--theme);
+    font-size: 0.9rem;
+}
+
+.difficulty-badge {
+    padding: 0.28rem 0.85rem;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+
+.difficulty-badge.easy {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.25);
+}
+
+.difficulty-badge.medium {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.difficulty-badge.hard {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* ---------- NEWS ---------- */
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+}
+
+.news-card {
+    background: var(--bg-card);
+    border-radius: 1.2rem;
+    padding: 1.3rem 1.5rem;
+    border: 1px solid var(--border-subtle);
+    transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.news-card:hover {
+    border-color: rgba(168, 85, 247, 0.3);
+    background: var(--bg-card-hover);
+}
+
+.news-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+}
+
+.news-card h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.news-card p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.news-date {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-top: auto;
+    padding-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* ---------- MEDIA ---------- */
+
+@media (max-width: 1024px) {
+    .hero-promo {
+        min-height: 420px;
+    }
+    .hero-promo h1 {
+        font-size: 2.2rem;
+    }
+    .hero-content {
+        padding: 2.5rem;
+        max-width: 560px;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-visual {
+        display: none;
+    }
+    .hero-shade {
+        background: linear-gradient(to bottom, rgba(11, 10, 18, 0.72) 0%, rgba(11, 10, 18, 0.9) 100%);
+    }
+    .hero-content {
+        padding: 2rem 1.6rem;
+        max-width: 100%;
+    }
+    .hero-promo h1 {
+        font-size: 1.9rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .section-header h2 {
+        font-size: 1.3rem;
+    }
+    .rec-card {
+        flex: 0 0 260px;
+        min-width: 0;
+    }
+}
