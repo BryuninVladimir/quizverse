@@ -33,12 +33,22 @@ jobs:
           printf '%s\n' '5.230.179.130 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGYZugNI0q3gsbiZqa8lqb+5fgQZeqWktvn8s6bNwmD' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      - name: Sync repository to VPS
+        run: |
+          rsync -az \
+            --exclude='.git/' \
+            --exclude='.env' \
+            --exclude='src/vendor/' \
+            --exclude='src/runtime/' \
+            --exclude='src/web/assets/' \
+            -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' \
+            ./ root@5.230.179.130:/opt/quizverse/
+
       - name: Deploy master on VPS
         run: |
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@5.230.179.130 'bash -se' <<'REMOTE'
           set -eu
           cd /opt/quizverse
-          git pull --ff-only origin master
           docker compose up -d --build
           docker compose exec -T php composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
           docker compose exec -T php php yii migrate --interactive=0
