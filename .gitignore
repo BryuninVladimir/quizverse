@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.deploy/
 
 # Local database dump may contain user/account data
 quizverse.sql

@@ -1,0 +1,47 @@
+name: Deploy QuizVerse
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quizverse-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -eu
+          if [ -z "$VPS_SSH_KEY" ]; then
+            echo "GitHub secret VPS_SSH_KEY is not configured. See DEPLOY.md."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' '5.230.179.130 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGYZugNI0q3gsbiZqa8lqb+5fgQZeqWktvn8s6bNwmD' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy master on VPS
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@5.230.179.130 'bash -se' <<'REMOTE'
+          set -eu
+          cd /opt/quizverse
+          git pull --ff-only origin master
+          docker compose up -d --build
+          docker compose exec -T php composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+          docker compose exec -T php php yii migrate --interactive=0
+          curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/ -o /dev/null
+          docker compose ps
+          REMOTE
