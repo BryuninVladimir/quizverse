@@ -14,6 +14,10 @@ $config = [
         '@npm'   => '@vendor/npm-asset',
     ],
     'components' => [
+        'assetManager' => [
+            // Обновляет URL статики при изменении файла, чтобы браузер не держал старый CSS.
+            'appendTimestamp' => true,
+        ],
         'request' => [
             'cookieValidationKey' => 'ВСТАВЬТЕ_СЮДА_СЛУЧАЙНУЮ_СТРОКУ',
             // для api/* отключаем CSRF отдельно в контроллерах, глобально не трогаем

@@ -193,6 +193,7 @@
 .setting-pill span { padding: 0.5rem 0.75rem; font-size: 0.82rem; }
 .quiz-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.9rem; }
 .quiz-action-card {
+    appearance: none;
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -201,9 +202,15 @@
     border: 1px solid var(--border-subtle);
     border-radius: 1.2rem;
     color: var(--text-primary);
+    font: inherit;
     text-align: left;
     cursor: pointer;
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.quiz-action-card:focus-visible,
+.quiz-settings-disclosure > summary:focus-visible {
+    outline: 3px solid var(--accent-2);
+    outline-offset: 3px;
 }
 .quiz-action-card:hover { transform: translateY(-2px); border-color: var(--accent-2); box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
 .quiz-action-solo { background: var(--promo-gradient); border-color: transparent; }
