@@ -25,15 +25,26 @@
     let timerId = null;
     let deadline = 0;
 
-    const TOTAL = cfg.questions.length;
-    const TIME  = cfg.quiz.timeLimit;
-
     el.title.textContent = cfg.quiz.title;
-    el.dots.innerHTML = cfg.questions.map(function () { return '<span class="q-dot"></span>'; }).join('');
 
-    QuizApi.post(cfg.api.start, { quizId: cfg.quizId })
+    let questions = [];
+    let TOTAL = 0;
+    let TIME = cfg.questionTime || 30;
+
+    QuizApi.post(cfg.api.start, {
+        quizId: cfg.quizId,
+        questionCount: cfg.questionCount,
+        questionTime: cfg.questionTime,
+        difficulties: cfg.difficulties,
+    })
         .then(function (data) {
             attemptId = data.attemptId;
+            questions = data.questions || [];
+            TOTAL = questions.length;
+            TIME = data.questionTime || TIME;
+            if (!TOTAL) throw new Error('В квизе нет подходящих вопросов');
+            el.title.textContent = data.quiz.title;
+            el.dots.innerHTML = questions.map(function () { return '<span class="q-dot"></span>'; }).join('');
             render(0);
         })
         .catch(function (e) { alert(e.message); });
@@ -41,7 +52,7 @@
     function render(i) {
         index = i;
         locked = false;
-        const q = cfg.questions[i];
+        const q = questions[i];
 
         el.image.onerror = function () { el.image.src = cfg.quiz.banner; };
         el.image.src = q.image || cfg.quiz.banner;
@@ -119,7 +130,7 @@
         try {
             const url = cfg.api.answer.replace('__ID__', attemptId);
             const res = await QuizApi.post(url, {
-                questionId: cfg.questions[index].id,
+                questionId: questions[index].id,
                 optionId: optionId,
             });
 

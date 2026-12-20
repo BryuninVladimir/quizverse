@@ -30,7 +30,11 @@ class RoomController extends BaseApiController
             throw new NotFoundHttpException('Квиз не найден');
         }
 
-        $room = $this->service->createRoom($quiz, $this->token(), mb_substr($name, 0, 20));
+        $room = $this->service->createRoom($quiz, $this->token(), mb_substr($name, 0, 20), [
+            'questionCount' => $body['questionCount'] ?? $body['count'] ?? null,
+            'questionTime' => $body['questionTime'] ?? $body['time'] ?? null,
+            'difficulties' => $body['difficulties'] ?? $body['difficulty'] ?? null,
+        ]);
 
         return [
             'code' => $room->code,

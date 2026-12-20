@@ -18,11 +18,20 @@ class RoomService
     public const ROOM_TTL     = 7200;
     public const MAX_PLAYERS  = 20;
 
-    public function createRoom(Quiz $quiz, string $hostToken, string $hostName): QuizRoom
+    public function createRoom(Quiz $quiz, string $hostToken, string $hostName, array $settings = []): QuizRoom
     {
+        $availableQuestions = $quiz->getQuestions()->with('options')->all();
+        $settings = GameSettings::normalize($settings, count($availableQuestions));
+        $selectedQuestions = GameSettings::selectQuestions($availableQuestions, $settings);
+        $questionIds = array_map(static function (Question $question): int {
+            return (int) $question->id;
+        }, $selectedQuestions);
+
         $room = new QuizRoom([
             'code'       => $this->uniqueCode(),
             'quiz_id'    => $quiz->id,
+            'question_ids' => json_encode($questionIds, JSON_THROW_ON_ERROR),
+            'question_time' => $settings['questionTime'],
             'host_token' => $hostToken,
             'status'     => QuizRoom::STATUS_LOBBY,
             'created_at' => time(),
@@ -87,7 +96,7 @@ class RoomService
             $player->updateAttributes(['last_seen_at' => time()]);
         }
 
-        $questions = $quiz->questions;
+        $questions = $this->selectedQuestions($room, $quiz);
         $index     = (int) $room->current_index;
         $question  = $questions[$index] ?? null;
         $revealed  = $room->revealed_at !== null;
@@ -118,9 +127,13 @@ class RoomService
             ];
         }
 
+        $quizData = $quiz->toPublicArray();
+        $quizData['questionsCount'] = count($questions);
+        $quizData['timeLimit'] = (int) $room->question_time;
+
         $deadline = null;
         if ($room->question_started_at) {
-            $deadline = ($room->question_started_at + (int) $quiz->time_limit) * 1000;
+            $deadline = ($room->question_started_at + (int) $room->question_time) * 1000;
         }
 
         return [
@@ -129,7 +142,7 @@ class RoomService
             'code'            => $room->code,
             'index'           => $index,
             'total'           => count($questions),
-            'quiz'            => $quiz->toPublicArray(),
+            'quiz'            => $quizData,
             'players'         => $playersOut,
             'question'        => $question ? $question->toPublicArray() : null,
             'deadline'        => $deadline,
@@ -156,7 +169,7 @@ class RoomService
         }
 
         $quiz = Quiz::find()->with('questions')->where(['id' => $room->quiz_id])->one();
-        if (!$quiz || count($quiz->questions) === 0) {
+        if (!$quiz || count($this->selectedQuestions($room, $quiz)) === 0) {
             throw new \DomainException('В квизе нет вопросов');
         }
 
@@ -179,7 +192,8 @@ class RoomService
         }
 
         $quiz = Quiz::find()->with('questions.options')->where(['id' => $room->quiz_id])->one();
-        $question = $quiz->questions[(int) $room->current_index] ?? null;
+        $questions = $this->selectedQuestions($room, $quiz);
+        $question = $questions[(int) $room->current_index] ?? null;
         if (!$question) {
             throw new \DomainException('Вопрос не найден');
         }
@@ -247,14 +261,14 @@ class RoomService
         }
 
         $quiz = $quiz ?? Quiz::find()->with('questions.options')->where(['id' => $room->quiz_id])->one();
-        $questions = $quiz->questions;
+        $questions = $this->selectedQuestions($room, $quiz);
         $question = $questions[(int) $room->current_index] ?? null;
         if (!$question) {
             $this->finishRoom($room);
             return;
         }
 
-        $deadline = (int) $room->question_started_at + (int) $quiz->time_limit;
+        $deadline = (int) $room->question_started_at + (int) $room->question_time;
 
         if ($room->revealed_at === null) {
             $answered = (int) PlayerAnswer::find()
@@ -340,5 +354,30 @@ class RoomService
             }
         }
         throw new \RuntimeException('Не удалось сгенерировать код комнаты');
+    }
+
+    /**
+     * @return Question[]
+     */
+    private function selectedQuestions(QuizRoom $room, Quiz $quiz): array
+    {
+        $questionIds = json_decode((string) $room->question_ids, true);
+        if (!is_array($questionIds) || !$questionIds) {
+            return $quiz->questions;
+        }
+
+        $questionsById = [];
+        foreach ($quiz->questions as $question) {
+            $questionsById[(int) $question->id] = $question;
+        }
+
+        $selected = [];
+        foreach ($questionIds as $questionId) {
+            if (isset($questionsById[(int) $questionId])) {
+                $selected[] = $questionsById[(int) $questionId];
+            }
+        }
+
+        return $selected ?: $quiz->questions;
     }
 }

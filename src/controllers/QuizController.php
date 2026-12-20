@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\Quiz;
+use app\services\GameSettings;
 use yii\db\Expression;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -17,30 +18,17 @@ class QuizController extends Controller
     public function actionPlay(string $slug): string
     {
         $quiz = $this->findQuiz($slug);
-        $total = count($quiz->questions);
-
-        $count = (int) Yii::$app->request->get('count', 10);
-        $count = max(1, min($count, $total));
-
-        $time = (int) Yii::$app->request->get('time', 30);
-        $time = in_array($time, [10, 20, 30, 60]) ? $time : 30;
-
-        // Массив сложностей (например, ['easy', 'medium'])
-        $difficulty = Yii::$app->request->get('difficulty', ['easy', 'medium', 'hard']);
-        if (!is_array($difficulty)) {
-            $difficulty = ['easy', 'medium', 'hard'];
-        }
-        $validDifficulties = ['easy', 'medium', 'hard'];
-        $difficulty = array_intersect($difficulty, $validDifficulties);
-        if (empty($difficulty)) {
-            $difficulty = ['easy', 'medium', 'hard']; // если ничего не выбрано, берем все
-        }
+        $settings = GameSettings::normalize([
+            'count' => Yii::$app->request->get('count'),
+            'time' => Yii::$app->request->get('time'),
+            'difficulty' => Yii::$app->request->get('difficulty', GameSettings::DIFFICULTIES),
+        ], count($quiz->questions));
 
         return $this->render('play', [
             'quiz' => $quiz,
-            'questionCount' => $count,
-            'questionTime' => $time,
-            'difficulties' => array_values($difficulty),
+            'questionCount' => $settings['questionCount'],
+            'questionTime' => $settings['questionTime'],
+            'difficulties' => $settings['difficulties'],
         ]);
     }
 

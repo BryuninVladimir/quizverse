@@ -82,10 +82,15 @@
         if (createBtn) {
             createBtn.addEventListener('click', async function () {
                 const name = window.prompt('Ваше имя в игре:', 'Хост') || 'Хост';
+                const form = document.getElementById('quizPlayForm');
+                const formData = form ? new FormData(form) : null;
                 try {
                     const res = await QuizApi.post('/api/rooms', {
                         quizId: Number(this.dataset.quizId),
                         name: name.trim().slice(0, 20),
+                        questionCount: formData ? Number(formData.get('count')) : undefined,
+                        questionTime: formData ? Number(formData.get('time')) : undefined,
+                        difficulties: formData ? formData.getAll('difficulty[]') : undefined,
                     });
                     window.location.href = res.url;
                 } catch (e) {

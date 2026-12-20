@@ -34,65 +34,75 @@ $this->title = $quiz->title . ' — QuizVerse';
         </div>
         <p class="detail-description"><?= Html::encode($quiz->description) ?></p>
 
-        <div class="quiz-settings-box" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 1.2rem; padding: 1.5rem; margin-top: 2rem;">
-            <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-primary);"><i class="fas fa-sliders-h" style="color: var(--accent-2);"></i> Настройки игры</h3>
+        <?php
+        $totalQuestions = count($quiz->questions);
+        $questionCounts = array_values(array_filter([5, 10, 15, 20], static function (int $count) use ($totalQuestions): bool {
+            return $count < $totalQuestions;
+        }));
+        $questionCounts[] = $totalQuestions;
+        $defaultQuestionCount = min(10, $totalQuestions);
+        if (!in_array($defaultQuestionCount, $questionCounts, true)) {
+            $defaultQuestionCount = $totalQuestions;
+        }
+        ?>
+        <details class="quiz-settings-disclosure">
+            <summary>
+                <span class="settings-summary-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span>
+                <span class="settings-summary-copy"><strong>Настройки игры</strong><small>Количество вопросов, время и сложность</small></span>
+                <i class="fas fa-chevron-down settings-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="quiz-settings-content">
+                <form id="quizPlayForm" action="<?= Url::to(['/quiz/play', 'slug' => $quiz->slug]) ?>" method="get">
+                    <fieldset class="setting-group">
+                        <legend>Количество вопросов</legend>
+                        <div class="setting-options">
+                            <?php foreach ($questionCounts as $count): ?>
+                                <label class="setting-pill">
+                                    <input type="radio" name="count" value="<?= (int) $count ?>" <?= $count === $defaultQuestionCount ? 'checked' : '' ?>>
+                                    <span><?= $count === $totalQuestions ? 'Все (' . $totalQuestions . ')' : (int) $count ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
 
-            <form id="quizPlayForm" action="<?= Url::to(['/quiz/play', 'slug' => $quiz->slug]) ?>" method="get">
-                <!-- Количество вопросов -->
-                <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">Количество вопросов</label>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <?php
-                        $total = count($quiz->questions);
-                        $counts = [5, 10, 15, 20];
-                        foreach ($counts as $c): if ($c > $total) continue; ?>
-                            <label class="setting-pill">
-                                <input type="radio" name="count" value="<?= $c ?>" <?= $c === 10 ? 'checked' : '' ?>>
-                                <span><?= $c ?></span>
-                            </label>
-                        <?php endforeach; ?>
-                        <label class="setting-pill">
-                            <input type="radio" name="count" value="<?= $total ?>">
-                            <span>Все (<?= $total ?>)</span>
-                        </label>
-                    </div>
-                </div>
+                    <fieldset class="setting-group">
+                        <legend>Время на вопрос</legend>
+                        <div class="setting-options">
+                            <?php foreach ([10, 20, 30, 60] as $seconds): ?>
+                                <label class="setting-pill">
+                                    <input type="radio" name="time" value="<?= $seconds ?>" <?= $seconds === 30 ? 'checked' : '' ?>>
+                                    <span><?= $seconds ?> сек</span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
 
-                <!-- Время на ответ -->
-                <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">Время на один вопрос</label>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <?php foreach ([10, 20, 30, 60] as $t): ?>
-                            <label class="setting-pill">
-                                <input type="radio" name="time" value="<?= $t ?>" <?= $t === 30 ? 'checked' : '' ?>>
-                                <span><?= $t ?> сек</span>
-                            </label>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
+                    <fieldset class="setting-group">
+                        <legend>Сложность вопросов</legend>
+                        <div class="setting-options">
+                            <?php foreach (['easy' => 'Лёгкие', 'medium' => 'Средние', 'hard' => 'Сложные'] as $value => $label): ?>
+                                <label class="setting-pill toggle-pill">
+                                    <input type="checkbox" name="difficulty[]" value="<?= $value ?>" checked>
+                                    <span><?= $label ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </details>
 
-                <!-- Сложность (мультиселект) -->
-                <div style="margin-bottom: 2rem;">
-                    <label style="display: block; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">Сложность вопросов</label>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <?php foreach (['easy' => 'Легкие', 'medium' => 'Средние', 'hard' => 'Сложные'] as $val => $label): ?>
-                            <label class="setting-pill toggle-pill">
-                                <input type="checkbox" name="difficulty[]" value="<?= $val ?>" checked>
-                                <span><?= $label ?></span>
-                            </label>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-
-                <button type="submit" class="start-quiz-btn" style="width: 100%; border: none;">
-                    <i class="fas fa-play"></i> Начать игру
-                </button>
-            </form>
+        <div class="quiz-actions" aria-label="Выбери режим игры">
+            <button type="submit" form="quizPlayForm" class="quiz-action-card quiz-action-solo">
+                <span class="quiz-action-icon"><i class="fas fa-play" aria-hidden="true"></i></span>
+                <span class="quiz-action-copy"><strong>Играть одному</strong><small>Начать квиз сейчас</small></span>
+                <i class="fas fa-arrow-right quiz-action-arrow" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="quiz-action-card quiz-action-online" id="createRoomBtn" data-quiz-id="<?= (int) $quiz->id ?>">
+                <span class="quiz-action-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                <span class="quiz-action-copy"><strong>Играть с друзьями</strong><small>Создать комнату и поделиться ссылкой</small></span>
+                <i class="fas fa-arrow-right quiz-action-arrow" aria-hidden="true"></i>
+            </button>
         </div>
-        <button class="start-quiz-btn" id="createRoomBtn"
-                data-quiz-id="<?= (int) $quiz->id ?>"
-                style="margin-top: 0.8rem;">
-            <i class="fas fa-users"></i> Играть с друзьями
-        </button>
     </div>
 </div>

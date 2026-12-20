@@ -8,6 +8,8 @@ use yii\db\ActiveRecord;
  * @property int $id
  * @property string $code
  * @property int $quiz_id
+ * @property string|null $question_ids
+ * @property int $question_time
  * @property string $host_token
  * @property string $status
  * @property int $current_index
@@ -35,9 +37,10 @@ class QuizRoom extends ActiveRecord
     {
         return [
             [['code', 'quiz_id', 'host_token', 'created_at', 'expires_at'], 'required'],
-            [['quiz_id', 'current_index', 'version', 'created_at', 'expires_at'], 'integer'],
+            [['quiz_id', 'question_time', 'current_index', 'version', 'created_at', 'expires_at'], 'integer'],
             [['code', 'host_token'], 'string', 'max' => 64],
             [['status'], 'string', 'max' => 16],
+            [['question_ids'], 'string'],
             [['question_started_at', 'revealed_at'], 'safe'],
         ];
     }

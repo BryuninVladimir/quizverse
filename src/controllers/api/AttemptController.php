@@ -6,6 +6,7 @@ use app\models\{AttemptAnswer, Question, QuestionOption, Quiz, QuizAttempt};
 use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 use app\models\AttemptQuestion;
+use app\services\GameSettings;
 
 class AttemptController extends BaseApiController
 {
@@ -26,10 +27,9 @@ class AttemptController extends BaseApiController
             throw new BadRequestHttpException('В квизе нет вопросов');
         }
 
-        // Выбираем 10 случайных вопросов
-        $allQuestionIds = array_map(fn($q) => (int) $q->id, $quiz->questions);
-        shuffle($allQuestionIds);
-        $selectedIds = array_slice($allQuestionIds, 0, 10);
+        $settings = GameSettings::normalize($body, count($quiz->questions));
+        $selectedQuestions = GameSettings::selectQuestions($quiz->questions, $settings);
+        $selectedIds = array_map(static fn($question): int => (int) $question->id, $selectedQuestions);
 
         // Создаём попытку
         $attempt = new QuizAttempt([
@@ -51,21 +51,14 @@ class AttemptController extends BaseApiController
         }
 
         // Формируем ответ клиенту: вопросы в порядке сохранения
-        $questionsMap = [];
-        foreach ($quiz->questions as $q) {
-            $questionsMap[(int) $q->id] = $q;
-        }
-        $selectedQuestions = [];
-        foreach ($selectedIds as $id) {
-            if (isset($questionsMap[$id])) {
-                $selectedQuestions[] = $questionsMap[$id];
-            }
-        }
-
+        $quizData = $quiz->toPublicArray();
+        $quizData['questionsCount'] = count($selectedQuestions);
+        $quizData['timeLimit'] = $settings['questionTime'];
         return [
             'attemptId' => (int) $attempt->id,
-            'quiz'      => $quiz->toPublicArray(),
+            'quiz'      => $quizData,
             'questions' => array_map(fn($q) => $q->toPublicArray(), $selectedQuestions),
+            'questionTime' => $settings['questionTime'],
         ];
     }
 
