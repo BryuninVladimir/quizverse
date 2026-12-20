@@ -36,9 +36,9 @@ $this->registerJs(
                 <span>Код комнаты</span>
                 <strong id="roomCodeText"><?= Html::encode($room->code) ?></strong>
             </div>
-            <canvas id="qrCanvas" style="display:none"></canvas>
+            <canvas id="qrCanvas" role="img" aria-label="QR-код для входа в комнату" style="display:none"></canvas>
             <div class="room-link-row">
-                <input id="roomLinkInput" readonly value="<?= Html::encode(Url::to(['/room/view', 'code' => $room->code], true)) ?>">
+                <input id="roomLinkInput" readonly value="<?= Html::encode(Url::to(['/room/view', 'code' => $room->code], 'https')) ?>">
                 <button id="copyLinkBtn"><i class="fas fa-copy"></i> Копировать</button>
             </div>
             <div class="players-list">

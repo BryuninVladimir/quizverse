@@ -8,6 +8,7 @@
     let lastVersion = -1;
     let questionKey = '';
     let pollTimer   = null;
+    let pollInFlight = false;
     let localDeadline = 0;
     let weAreHost = false;
     let weAreInRoom = false;
@@ -81,7 +82,7 @@
         if (!canvas || typeof QRious === 'undefined') return;
         const url = $('roomLinkInput').value;
         try {
-            new QRious({ element: canvas, value: url, size: 200, background: '#ffffff', foreground: '#16131f' });
+            new QRious({ element: canvas, value: url, size: 280, level: 'H', padding: 14, background: '#ffffff', foreground: '#16131f' });
             canvas.style.display = 'block';
         } catch (e) { /* noop */ }
 
@@ -116,11 +117,16 @@
     }
 
     function startPolling() {
+        if (pollTimer) return;
         poll();
-        pollTimer = setInterval(poll, 1000);
+        pollTimer = setInterval(function () {
+            if (document.visibilityState === 'visible') poll();
+        }, 1000);
     }
 
     async function poll() {
+        if (pollInFlight) return;
+        pollInFlight = true;
         try {
             const s = await QuizApi.get(cfg.api.state);
             if (s.version === lastVersion) return;
@@ -129,8 +135,14 @@
             apply(s);
         } catch (e) {
             console.warn(e.message);
+        } finally {
+            pollInFlight = false;
         }
     }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && weAreInRoom) poll();
+    });
 
     function apply(s) {
         renderPlayers(s.players);

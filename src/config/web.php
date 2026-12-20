@@ -51,7 +51,7 @@ $config = [
                 ''                              => 'site/index',
                 'quiz/<slug:[a-z0-9\-]+>'       => 'quiz/view',
                 'quiz/<slug:[a-z0-9\-]+>/play'  => 'quiz/play',
-                'room/<code:[A-Z0-9]+>'         => 'room/view',
+                'room/<code:[A-Za-z0-9]+>'      => 'room/view',
 
 
                 'GET quiz/random'          => 'quiz/random',

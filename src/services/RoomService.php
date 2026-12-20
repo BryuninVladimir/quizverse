@@ -65,11 +65,19 @@ class RoomService
 
     public function state(QuizRoom $room, string $token): array
     {
-        $this->sync($room);
+        $quiz = null;
+        if ($room->status === QuizRoom::STATUS_PLAYING && $room->question_started_at) {
+            $quiz = Quiz::find()
+                ->with(['questions.options'])
+                ->where(['id' => $room->quiz_id])
+                ->one();
+        }
+
+        $this->sync($room, $quiz);
         $room->refresh();
 
         /** @var Quiz $quiz */
-        $quiz = Quiz::find()
+        $quiz = $quiz ?? Quiz::find()
             ->with(['questions.options'])
             ->where(['id' => $room->quiz_id])
             ->one();
@@ -232,13 +240,13 @@ class RoomService
         return $room;
     }
 
-    private function sync(QuizRoom $room): void
+    private function sync(QuizRoom $room, ?Quiz $quiz = null): void
     {
         if ($room->status !== QuizRoom::STATUS_PLAYING || !$room->question_started_at) {
             return;
         }
 
-        $quiz = Quiz::find()->with('questions.options')->where(['id' => $room->quiz_id])->one();
+        $quiz = $quiz ?? Quiz::find()->with('questions.options')->where(['id' => $room->quiz_id])->one();
         $questions = $quiz->questions;
         $question = $questions[(int) $room->current_index] ?? null;
         if (!$question) {

@@ -34,7 +34,7 @@ class RoomController extends BaseApiController
 
         return [
             'code' => $room->code,
-            'url'  => Url::to(['/room/view', 'code' => $room->code], true),
+            'url'  => Url::to(['/room/view', 'code' => $room->code], 'https'),
         ];
     }
 

@@ -1,12 +1,15 @@
 (function () {
     'use strict';
     const TOKEN_KEY = 'qv_token';
-    let token = localStorage.getItem(TOKEN_KEY);
+    let storage = null;
+    try { storage = window.localStorage; } catch (e) { /* private browsing can block storage */ }
+    let token = null;
+    try { token = storage && storage.getItem(TOKEN_KEY); } catch (e) { /* use a session token */ }
     if (!token) {
         token = (window.crypto && crypto.randomUUID)
             ? crypto.randomUUID()
             : Date.now() + '-' + Math.random().toString(36).slice(2);
-        localStorage.setItem(TOKEN_KEY, token);
+        try { if (storage) storage.setItem(TOKEN_KEY, token); } catch (e) { /* token remains valid for this page session */ }
     }
 
     async function request(url, opts) {
