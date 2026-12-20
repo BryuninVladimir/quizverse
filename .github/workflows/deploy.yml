@@ -36,14 +36,9 @@ jobs:
       - name: Sync repository to VPS
         run: |
           set -euo pipefail
-          tar \
-            --exclude='./.git' \
-            --exclude='./.env' \
-            --exclude='./src/vendor' \
-            --exclude='./src/runtime' \
-            --exclude='./src/web/assets' \
-            -czf - . \
-          | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@5.230.179.130 'tar -xzf - -C /opt/quizverse'
+          git archive --format=tar HEAD \
+          | gzip -1 \
+          | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@5.230.179.130 'tar -xf - -C /opt/quizverse'
 
       - name: Deploy master on VPS
         run: |
@@ -51,7 +46,7 @@ jobs:
           set -eu
           cd /opt/quizverse
           docker compose up -d --build
-          docker compose exec -T --user root php composer install --no-dev --no-scripts --prefer-dist --no-interaction --optimize-autoloader
+          docker compose exec -T --user root php composer install --no-scripts --prefer-dist --no-interaction --optimize-autoloader
           docker compose exec -T php php yii migrate --interactive=0
           curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/ -o /dev/null
           docker compose ps
