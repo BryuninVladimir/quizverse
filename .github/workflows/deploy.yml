@@ -51,7 +51,7 @@ jobs:
           set -eu
           cd /opt/quizverse
           docker compose up -d --build
-          docker compose exec -T php composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+          docker compose exec -T --user root php composer install --no-dev --no-scripts --prefer-dist --no-interaction --optimize-autoloader
           docker compose exec -T php php yii migrate --interactive=0
           curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/ -o /dev/null
           docker compose ps
