@@ -1,0 +1,7 @@
+quizverse.ru {
+    reverse_proxy nginx:80
+}
+
+www.quizverse.ru {
+    redir https://quizverse.ru{uri} permanent
+}
