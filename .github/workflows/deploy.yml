@@ -35,14 +35,15 @@ jobs:
 
       - name: Sync repository to VPS
         run: |
-          rsync -az \
-            --exclude='.git/' \
-            --exclude='.env' \
-            --exclude='src/vendor/' \
-            --exclude='src/runtime/' \
-            --exclude='src/web/assets/' \
-            -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' \
-            ./ root@5.230.179.130:/opt/quizverse/
+          set -euo pipefail
+          tar \
+            --exclude='./.git' \
+            --exclude='./.env' \
+            --exclude='./src/vendor' \
+            --exclude='./src/runtime' \
+            --exclude='./src/web/assets' \
+            -czf - . \
+          | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@5.230.179.130 'tar -xzf - -C /opt/quizverse'
 
       - name: Deploy master on VPS
         run: |
