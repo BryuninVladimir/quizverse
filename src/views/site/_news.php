@@ -4,7 +4,7 @@
 
 use yii\helpers\Html;
 ?>
-<section>
+<section id="news">
     <div class="section-header">
         <h2><i class="fas fa-newspaper"></i> Новости и обновления</h2>
     </div>

@@ -33,11 +33,17 @@ class SiteController extends Controller
             ->limit(3)
             ->all();
 
+        $questionCount = array_sum(array_map(static function (Quiz $quiz): int {
+            return count($quiz->questions);
+        }, $quizzes));
+
         return $this->render('index', [
             'heroSlides'  => array_slice($quizzes, 0, 6),
             'recommended' => array_slice($quizzes, 0, 4),
             'popular'     => $quizzes,
             'news'        => $news,
+            'quizCount'   => count($quizzes),
+            'questionCount' => $questionCount,
         ]);
     }
 

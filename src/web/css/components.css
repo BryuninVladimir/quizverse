@@ -348,6 +348,23 @@
             0 0 0 1px var(--theme-glow);
 }
 
+.quiz-card.is-filtered-out {
+    display: none;
+}
+
+.search-empty {
+    margin-top: 1rem;
+    padding: 1.2rem 1.4rem;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 1rem;
+}
+
+.search-empty[hidden] {
+    display: none;
+}
+
 .card-image {
     width: 100%;
     height: 170px;
@@ -527,6 +544,67 @@
     gap: 0.35rem;
 }
 
+/* ---------- HOW TO PLAY ---------- */
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.step-card {
+    position: relative;
+    min-height: 210px;
+    padding: 1.5rem;
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1.3rem;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(168, 85, 247, 0.38);
+    background: var(--bg-card-hover);
+}
+
+.step-number {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    color: var(--text-tertiary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.step-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 1.2rem;
+    place-items: center;
+    color: #fff;
+    font-size: 1.1rem;
+    background: var(--promo-gradient);
+    border-radius: 14px;
+    box-shadow: 0 9px 22px rgba(139, 92, 246, 0.22);
+}
+
+.step-card h3 {
+    margin-bottom: 0.45rem;
+    color: var(--text-primary);
+    font-size: 1.05rem;
+}
+
+.step-card p {
+    max-width: 34ch;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
 /* ---------- MEDIA ---------- */
 
 @media (max-width: 1024px) {
@@ -555,6 +633,12 @@
     }
     .hero-promo h1 {
         font-size: 1.9rem;
+    }
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+    .step-card {
+        min-height: auto;
     }
 }
 

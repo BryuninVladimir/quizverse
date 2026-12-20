@@ -1,6 +1,8 @@
 <?php
 
 /** @var app\models\Quiz[] $slides */
+/** @var int $quizCount */
+/** @var int $questionCount */
 
 use yii\helpers\Html;
 use yii\helpers\Json;
@@ -53,9 +55,8 @@ $first = $slides[0] ?? null;
             </a>
         </div>
         <div class="hero-stats">
-            <div class="hero-stat"><strong><?= count($slides) ?>+</strong><span>квизов</span></div>
-            <div class="hero-stat"><strong>45K</strong><span>игроков</span></div>
-            <div class="hero-stat"><strong>4.8</strong><span>средний рейтинг</span></div>
+            <div class="hero-stat"><strong><?= (int) $quizCount ?></strong><span>квизов</span></div>
+            <div class="hero-stat"><strong><?= (int) $questionCount ?></strong><span>вопросов</span></div>
         </div>
     </div>
     <div class="hero-dots" id="heroDots"></div>

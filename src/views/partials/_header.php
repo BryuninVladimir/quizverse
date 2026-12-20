@@ -17,32 +17,26 @@ $initial = $isGuest ? '?' : mb_strtoupper(mb_substr($identity->username, 0, 1));
             <span>QuizVerse</span>
         </a>
 
-        <nav class="main-nav">
+        <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
             <a href="<?= Url::to(['/site/index']) ?>" class="<?= Yii::$app->controller->id === 'site' && Yii::$app->controller->action->id === 'index' ? 'active' : '' ?>">Главная</a>
             <a href="<?= Url::to(['/site/index']) ?>#popular">Все квизы</a>
-            <div class="nav-dropdown">
-                <a href="#">Категории</a>
-                <div class="mega-menu">
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'history']) ?>"><i class="fas fa-landmark"></i> История</a>
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'science']) ?>"><i class="fas fa-flask"></i> Наука</a>
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'art']) ?>"><i class="fas fa-palette"></i> Искусство</a>
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'geography']) ?>"><i class="fas fa-globe"></i> География</a>
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'literature']) ?>"><i class="fas fa-book-open"></i> Литература</a>
-                    <a href="<?= Url::to(['/quiz/view', 'slug' => 'space']) ?>"><i class="fas fa-rocket"></i> Космос</a>
-                </div>
-            </div>
-            <a href="#">Рейтинги</a>
-            <a href="#">Новости</a>
+            <a href="<?= Url::to(['/site/index']) ?>#how-to-play">Как играть</a>
+            <a href="<?= Url::to(['/site/index']) ?>#news">Новости</a>
+            <a class="mobile-random-link" href="<?= Url::to(['/quiz/random']) ?>"><i class="fas fa-dice" aria-hidden="true"></i> Случайный квиз</a>
         </nav>
 
         <div class="header-actions">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" placeholder="Поиск квизов..." id="headerSearch">
-            </div>
-            <button class="icon-btn" id="themeToggle"><i class="fas fa-moon"></i></button>
-            <button class="icon-btn" title="Поддержка"><i class="fas fa-headset"></i></button>
-            <button class="header-cta" id="randomQuizBtn" data-url="<?= Url::to(['/quiz/random']) ?>">
+            <?php if (Yii::$app->controller->id === 'site' && Yii::$app->controller->action->id === 'index'): ?>
+                <label class="search-box">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" placeholder="Найти квиз..." id="headerSearch" aria-label="Поиск квизов" aria-controls="quizGrid" autocomplete="off">
+                </label>
+            <?php endif; ?>
+            <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Включить светлую тему" title="Светлая тема"><i class="fas fa-sun" aria-hidden="true"></i></button>
+            <button class="icon-btn mobile-menu-toggle" id="mobileNavToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <button class="header-cta random-quiz-button" id="randomQuizBtn" type="button" aria-label="Случайный квиз" title="Случайный квиз" data-url="<?= Url::to(['/quiz/random']) ?>">
                 <i class="fas fa-dice"></i> <span>Случайный квиз</span>
             </button>
 
@@ -65,12 +59,6 @@ $initial = $isGuest ? '?' : mb_strtoupper(mb_substr($identity->username, 0, 1));
                                 <i class="fas fa-shield-alt"></i> Админка
                             </a>
                         <?php endif; ?>
-                        <a href="#" class="user-menu-item">
-                            <i class="fas fa-user"></i> Профиль
-                        </a>
-                        <a href="#" class="user-menu-item">
-                            <i class="fas fa-history"></i> Мои попытки
-                        </a>
                         <div class="user-menu-divider"></div>
                         <?= Html::beginForm(['/site/logout'], 'post', ['style' => 'margin:0']) ?>
                         <button type="submit" class="user-menu-item user-menu-logout">
