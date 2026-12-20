@@ -59,6 +59,6 @@ class QuizRoom extends ActiveRecord
     public function touch(): void
     {
         $this->version++;
-        $this->save(false, ['version']);
+        $this->save(false);
     }
 }
